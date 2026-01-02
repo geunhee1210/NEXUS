@@ -4024,6 +4024,9 @@ class HeroCharacter {
         // Create particle container
         this.createParticleContainer();
         
+        // ★★★ 모바일 조이스틱 생성 ★★★
+        this.createMobileJoystick();
+        
         // Initial boundary calculation
         this.calculateBoundaries();
         
@@ -4035,6 +4038,124 @@ class HeroCharacter {
         
         console.log('🎮 Spirit Character initialized! Use ← ↑ ↓ → to move, SPACE to boost');
         console.log('📍 Move freely from Hero to Process section!');
+        console.log('📱 Mobile: Use virtual joystick to control!');
+    }
+    
+    // ★★★ 모바일 조이스틱 생성 ★★★
+    createMobileJoystick() {
+        // 모바일 체크
+        this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
+                        || window.innerWidth <= 768;
+        
+        if (!this.isMobile) return;
+        
+        // 조이스틱 컨테이너
+        this.joystickContainer = document.createElement('div');
+        this.joystickContainer.className = 'mobile-joystick-container';
+        this.joystickContainer.innerHTML = `
+            <div class="joystick-base">
+                <div class="joystick-stick"></div>
+            </div>
+            <button class="joystick-boost-btn">
+                <span>BOOST</span>
+            </button>
+        `;
+        document.body.appendChild(this.joystickContainer);
+        
+        // 조이스틱 요소
+        this.joystickBase = this.joystickContainer.querySelector('.joystick-base');
+        this.joystickStick = this.joystickContainer.querySelector('.joystick-stick');
+        this.boostBtn = this.joystickContainer.querySelector('.joystick-boost-btn');
+        
+        // 조이스틱 상태
+        this.joystickActive = false;
+        this.joystickStartX = 0;
+        this.joystickStartY = 0;
+        this.joystickMaxDistance = 40;
+        
+        // 조이스틱 이벤트
+        this.joystickBase.addEventListener('touchstart', (e) => this.onJoystickStart(e), { passive: false });
+        document.addEventListener('touchmove', (e) => this.onJoystickMove(e), { passive: false });
+        document.addEventListener('touchend', (e) => this.onJoystickEnd(e));
+        
+        // 부스트 버튼 이벤트
+        this.boostBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.keys.boost = true;
+            this.character.classList.add('boosting');
+            this.boostBtn.classList.add('active');
+        });
+        this.boostBtn.addEventListener('touchend', () => {
+            this.keys.boost = false;
+            this.character.classList.remove('boosting');
+            this.boostBtn.classList.remove('active');
+        });
+        
+        // 힌트 업데이트
+        if (this.hint) {
+            this.hint.innerHTML = '<span>🕹️ JOYSTICK CONTROL</span>';
+        }
+        
+        console.log('📱 Mobile joystick created!');
+    }
+    
+    onJoystickStart(e) {
+        e.preventDefault();
+        this.joystickActive = true;
+        
+        const touch = e.touches[0];
+        const rect = this.joystickBase.getBoundingClientRect();
+        this.joystickStartX = rect.left + rect.width / 2;
+        this.joystickStartY = rect.top + rect.height / 2;
+        
+        this.joystickBase.classList.add('active');
+    }
+    
+    onJoystickMove(e) {
+        if (!this.joystickActive) return;
+        e.preventDefault();
+        
+        const touch = e.touches[0];
+        let deltaX = touch.clientX - this.joystickStartX;
+        let deltaY = touch.clientY - this.joystickStartY;
+        
+        // 최대 거리 제한
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        if (distance > this.joystickMaxDistance) {
+            deltaX = (deltaX / distance) * this.joystickMaxDistance;
+            deltaY = (deltaY / distance) * this.joystickMaxDistance;
+        }
+        
+        // 스틱 위치 업데이트
+        this.joystickStick.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+        
+        // 키 상태 업데이트 (데드존 적용)
+        const deadZone = 10;
+        const normalizedX = deltaX / this.joystickMaxDistance;
+        const normalizedY = deltaY / this.joystickMaxDistance;
+        
+        this.keys.left = normalizedX < -0.3;
+        this.keys.right = normalizedX > 0.3;
+        this.keys.up = normalizedY < -0.3;
+        this.keys.down = normalizedY > 0.3;
+        
+        // 조이스틱 강도에 따른 속도 조절
+        this.joystickIntensity = Math.min(distance / this.joystickMaxDistance, 1);
+    }
+    
+    onJoystickEnd(e) {
+        if (!this.joystickActive) return;
+        
+        this.joystickActive = false;
+        this.joystickStick.style.transform = 'translate(0, 0)';
+        this.joystickBase.classList.remove('active');
+        
+        // 모든 방향 키 해제
+        this.keys.left = false;
+        this.keys.right = false;
+        this.keys.up = false;
+        this.keys.down = false;
+        this.joystickIntensity = 0;
     }
     
     createParticleContainer() {
@@ -5797,3 +5918,29 @@ window.addEventListener('scroll', () => {
         }
     }
 }, { passive: true });
+
+// ★★★ 모바일 스크롤 힌트 제어 ★★★
+(function initMobileScrollHint() {
+    const hint = document.getElementById('mobileScrollHint');
+    if (!hint) return;
+    
+    let hasScrolled = false;
+    
+    window.addEventListener('scroll', () => {
+        if (!hasScrolled && window.scrollY > 100) {
+            hasScrolled = true;
+            hint.style.opacity = '0';
+            hint.style.transition = 'opacity 0.5s';
+            setTimeout(() => {
+                hint.style.display = 'none';
+            }, 500);
+        }
+    }, { passive: true });
+    
+    // 5초 후 자동 페이드
+    setTimeout(() => {
+        if (!hasScrolled) {
+            hint.style.opacity = '0.3';
+        }
+    }, 5000);
+})();

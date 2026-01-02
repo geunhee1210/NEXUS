@@ -4768,3 +4768,399 @@ a.contact-value:hover {
         max-width: 100%;
     }
 }
+
+/* ========================================
+   ★★★ MOBILE JOYSTICK CONTROLS ★★★
+   ======================================== */
+.mobile-joystick-container {
+    display: none;
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    z-index: 10000;
+    pointer-events: auto;
+}
+
+/* 모바일에서만 표시 */
+@media (max-width: 768px) {
+    .mobile-joystick-container {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+    }
+}
+
+/* 조이스틱 베이스 */
+.joystick-base {
+    width: 100px;
+    height: 100px;
+    background: rgba(0, 245, 255, 0.15);
+    border: 2px solid rgba(0, 245, 255, 0.4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 
+        0 0 20px rgba(0, 245, 255, 0.2),
+        inset 0 0 30px rgba(0, 245, 255, 0.1);
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.joystick-base.active {
+    border-color: var(--primary);
+    transform: scale(1.05);
+    box-shadow: 
+        0 0 30px rgba(0, 245, 255, 0.4),
+        inset 0 0 40px rgba(0, 245, 255, 0.2);
+}
+
+/* 조이스틱 스틱 */
+.joystick-stick {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--primary) 0%, #00aacc 100%);
+    border-radius: 50%;
+    box-shadow: 
+        0 0 15px rgba(0, 245, 255, 0.6),
+        0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease-out;
+    position: relative;
+}
+
+.joystick-stick::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+    border-radius: 50%;
+}
+
+/* 부스트 버튼 */
+.joystick-boost-btn {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 0, 255, 0.2);
+    border: 2px solid rgba(255, 0, 255, 0.5);
+    border-radius: 50%;
+    color: var(--secondary);
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s;
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
+}
+
+.joystick-boost-btn.active {
+    background: rgba(255, 0, 255, 0.5);
+    border-color: var(--secondary);
+    transform: scale(0.95);
+    box-shadow: 
+        0 0 30px rgba(255, 0, 255, 0.5),
+        inset 0 0 20px rgba(255, 0, 255, 0.3);
+}
+
+.joystick-boost-btn span {
+    display: block;
+}
+
+/* ========================================
+   ★★★ MOBILE SCROLL HINT ★★★
+   ======================================== */
+.mobile-scroll-hint {
+    display: none;
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-family: var(--font-display);
+    letter-spacing: 2px;
+    animation: scrollHintPulse 2s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+    .mobile-scroll-hint {
+        display: block;
+    }
+}
+
+.mobile-scroll-hint .hint-icon {
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+    animation: scrollHintBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes scrollHintPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+@keyframes scrollHintBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* ========================================
+   ★★★ MOBILE CAROUSEL SWIPE INDICATOR ★★★
+   ======================================== */
+.carousel-swipe-indicator {
+    display: none;
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-family: var(--font-display);
+    letter-spacing: 2px;
+    white-space: nowrap;
+    animation: swipeHint 2s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+    .carousel-swipe-indicator {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .drag-hint {
+        display: none;
+    }
+}
+
+.carousel-swipe-indicator::before,
+.carousel-swipe-indicator::after {
+    content: '←';
+    font-size: 1rem;
+    color: var(--primary);
+}
+
+.carousel-swipe-indicator::after {
+    content: '→';
+}
+
+@keyframes swipeHint {
+    0%, 100% { 
+        opacity: 0.5;
+        transform: translateX(-50%) scale(1);
+    }
+    50% { 
+        opacity: 1;
+        transform: translateX(-50%) scale(1.05);
+    }
+}
+
+/* ========================================
+   ★★★ MOBILE OPTIMIZATIONS ★★★
+   ======================================== */
+@media (max-width: 768px) {
+    /* 커서 숨김 (모바일) */
+    .cursor {
+        display: none !important;
+    }
+    
+    /* 스포트라이트 숨김 (모바일) */
+    .spotlight {
+        display: none !important;
+    }
+    
+    /* 캐릭터 힌트 조정 */
+    .character-hint {
+        bottom: 140px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.65rem;
+        padding: 8px 15px;
+    }
+    
+    /* Hero 섹션 최적화 */
+    .hero-title {
+        font-size: clamp(1.8rem, 8vw, 3rem);
+    }
+    
+    .hero-description {
+        font-size: 0.9rem;
+        padding: 0 20px;
+    }
+    
+    .hero-cta {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .hero-stats {
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 0 20px;
+    }
+    
+    /* About 섹션 최적화 */
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    /* Services 섹션 최적화 */
+    .services-grid.four-col {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        padding: 0 15px;
+    }
+    
+    .service-cube-container {
+        height: 150px;
+    }
+    
+    /* Works 섹션 최적화 */
+    .works-gallery {
+        padding: 0 15px;
+    }
+    
+    .work-item {
+        flex-direction: column;
+    }
+    
+    .work-image {
+        width: 100%;
+        height: 200px;
+    }
+    
+    /* Process 섹션 최적화 */
+    .process-steps {
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .process-step {
+        width: 100%;
+    }
+    
+    /* Contact 폼 최적화 */
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    /* Footer 최적화 */
+    .footer-content {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+}
+
+/* ========================================
+   ★★★ JOURNEY SECTION MOBILE SPECIFIC ★★★
+   ======================================== */
+@media (max-width: 768px) {
+    .showreel-content-v2 {
+        padding: 20px 10px;
+    }
+    
+    .showreel-header-v2 {
+        margin-bottom: 20px;
+    }
+    
+    .showreel-title-v2 {
+        font-size: clamp(1.5rem, 6vw, 2rem);
+    }
+    
+    .video-carousel-3d {
+        height: 300px;
+        perspective: 800px;
+        touch-action: pan-y;
+    }
+    
+    .carousel-card {
+        width: 160px;
+        height: 240px;
+    }
+    
+    .carousel-card.active {
+        width: 180px;
+        height: 270px;
+    }
+    
+    .carousel-dots {
+        bottom: -30px;
+    }
+    
+    .carousel-dots .dot {
+        width: 8px;
+        height: 8px;
+    }
+    
+    /* 화살표 버튼 더 크게 */
+    .carousel-arrow {
+        width: 45px;
+        height: 45px;
+        font-size: 1.3rem;
+        opacity: 0.8;
+    }
+    
+    .carousel-arrow.prev {
+        left: 5px;
+    }
+    
+    .carousel-arrow.next {
+        right: 5px;
+    }
+}
+
+/* 아주 작은 화면 */
+@media (max-width: 480px) {
+    .mobile-joystick-container {
+        bottom: 20px;
+        left: 20px;
+    }
+    
+    .joystick-base {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .joystick-stick {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .joystick-boost-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 0.5rem;
+    }
+    
+    .carousel-card {
+        width: 140px;
+        height: 210px;
+    }
+    
+    .carousel-card.active {
+        width: 160px;
+        height: 240px;
+    }
+    
+    .video-carousel-3d {
+        height: 280px;
+    }
+    
+    .services-grid.four-col {
+        grid-template-columns: 1fr;
+    }
+    
+    .service-cube-container {
+        height: 180px;
+    }
+}

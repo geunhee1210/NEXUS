@@ -19,7 +19,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
     
-    <link rel="stylesheet" href="styles.css?v=20260133">
+    <link rel="stylesheet" href="styles.css?v=20260144">
   </head>
   <body>
     <!-- ★★★ GLOBAL SPIRIT CHARACTER - Moves across entire page ★★★ -->
@@ -873,6 +873,9 @@
                     <!-- Drag Hint -->
                     <div class="drag-hint">DRAG TO EXPLORE</div>
                     
+                    <!-- Mobile Swipe Indicator -->
+                    <div class="carousel-swipe-indicator">SWIPE</div>
+                    
                     <!-- Navigation Arrows (mobile only) -->
                     <button class="carousel-arrow prev" id="carouselPrev">❮</button>
                     <button class="carousel-arrow next" id="carouselNext">❯</button>
@@ -1336,6 +1339,12 @@
         </div>
     </footer>
 
-    <script src="main.js?v=20260143"></script>
+    <!-- Mobile Scroll Hint -->
+    <div class="mobile-scroll-hint" id="mobileScrollHint">
+        <span class="hint-icon">👆</span>
+        <span>SCROLL DOWN</span>
+    </div>
+
+    <script src="main.js?v=20260144"></script>
   </body>
 </html>
