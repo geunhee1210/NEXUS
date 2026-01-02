@@ -1,0 +1,6 @@
+{
+  "appId": "com.nexus.creative",
+  "appName": "NEXUS Creative",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
